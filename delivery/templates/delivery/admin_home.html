@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .admin-card {
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        .admin-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy <span style="font-size: 0.875rem; vertical-align: middle; opacity: 0.7;">Admin</span></a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary);">Logout</a>
+        </div>
+    </nav>
+
+    <main style="padding: 120px 2rem 2rem; max-width: 1000px; margin: 0 auto;">
+        <div class="animate-fade-in">
+            <h1 style="text-align: center;">Management <span style="color: var(--secondary)">Portal</span></h1>
+            <p style="text-align: center;">Welcome back, Administrator. Control your restaurants and menus from here.</p>
+
+            <div class="admin-grid">
+                <a href="{% url 'open_add_restaurant' %}" class="glass-container admin-card">
+                    <div class="admin-icon">🏪</div>
+                    <h3>Add Restaurant</h3>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem; margin-bottom: 0;">Register a new dining partner</p>
+                </a>
+
+                <a href="{% url 'open_show_restaurant' %}" class="glass-container admin-card">
+                    <div class="admin-icon">📋</div>
+                    <h3>Show Restaurants</h3>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem; margin-bottom: 0;">Manage and edit existing partners</p>
+                </a>
+
+                <a href="{% url 'admin_orders' %}" class="glass-container admin-card">
+                    <div class="admin-icon">📦</div>
+                    <h3>View Orders</h3>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem; margin-bottom: 0;">Monitor and track customer orders</p>
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

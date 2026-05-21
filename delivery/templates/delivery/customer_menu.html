@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant.name }} Menu | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+        .item-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .item-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .item-info {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        .veg-badge {
+            width: 15px;
+            height: 15px;
+            border: 1px solid #008000;
+            padding: 2px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .veg-circle {
+            width: 100%;
+            height: 100%;
+            background: #008000;
+            border-radius: 50%;
+        }
+        .nonveg-badge {
+            width: 15px;
+            height: 15px;
+            border: 1px solid #ff0000;
+            padding: 2px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .nonveg-circle {
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay" style="background-image: url('{% static 'images/dashboard_bg.png' %}'); opacity: 0.5;"></div>
+    
+    <!-- Toast Notification -->
+    <div id="cart-toast" class="toast">
+        <span>🛒</span> Added to cart successfully!
+    </div>
+
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <span style="color: var(--text-muted);">Hi, {{ username }}</span>
+            <a href="{% url 'show_cart' username %}" class="btn btn-secondary" style="margin-left: 1rem;">View Cart</a>
+            <a href="{% url 'customer_orders' username %}" class="btn btn-secondary" style="margin-left: 1rem;">Orders</a>
+            <a href="{% url 'customer_home' username %}" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary); margin-left: 1rem;">Back</a>
+        </div>
+    </nav>
+
+    <main style="padding: 100px 2rem 2rem;">
+        <div class="animate-fade-in">
+            <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+                <img src="{{ restaurant.picture }}" alt="{{ restaurant.name }}" style="width: 80px; height: 80px; border-radius: 1rem; object-fit: cover; border: 2px solid var(--secondary);">
+                <div>
+                    <h1 style="font-size: 2.5rem; margin-bottom: 0;">{{ restaurant.name }}</h1>
+                    <p style="margin-bottom: 0;">{{ restaurant.cuisine }} • ⭐ {{ restaurant.rating }}</p>
+                </div>
+            </div>
+
+            <div class="menu-grid">
+                {% for item in itemList %}
+                <div class="glass-container item-card animate-fade-in" style="animation-delay: {{ forloop.counter0|add:1 }}00ms;">
+                    <img src="{{ item.picture }}" alt="{{ item.name }}" class="item-img">
+                    <div class="item-info">
+                        <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                            {% if item.vegeterian %}
+                            <div class="veg-badge"><div class="veg-circle"></div></div>
+                            {% else %}
+                            <div class="nonveg-badge"><div class="nonveg-circle"></div></div>
+                            {% endif %}
+                            <h3 style="font-size: 1.125rem;">{{ item.name }}</h3>
+                        </div>
+                        <p style="font-size: 0.875rem; flex-grow: 1;">{{ item.description }}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <span class="price">₹{{ item.price }}</span>
+                            <button onclick="addToCart('{% url 'add_to_cart' item.id username %}')" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="glass-container" style="grid-column: 1 / -1; padding: 4rem; text-align: center;">
+                    <h3>No items available</h3>
+                    <p>The restaurant hasn't added any items to the menu yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function addToCart(url) {
+            fetch(url)
+                .then(response => {
+                    const toast = document.getElementById('cart-toast');
+                    toast.style.display = 'flex';
+                    
+                    // Hide after 3 seconds
+                    setTimeout(() => {
+                        toast.style.display = 'none';
+                    }, 3000);
+                })
+                .catch(error => console.error('Error adding to cart:', error));
+        }
+    </script>
+</body>
+</html>

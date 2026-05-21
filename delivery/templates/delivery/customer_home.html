@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+        .restaurant-card {
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        .restaurant-card:hover {
+            transform: translateY(-10px);
+        }
+        .restaurant-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .restaurant-info {
+            padding: 1.5rem;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--secondary);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay" style="background-image: url('{% static 'images/dashboard_bg.png' %}');"></div>
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <span style="color: var(--text-muted);">Hi, {{ username }}</span>
+            <a href="{% url 'show_cart' username %}" class="btn btn-secondary" style="margin-left: 1rem;">View Cart</a>
+            <a href="{% url 'customer_orders' username %}" class="btn btn-secondary" style="margin-left: 1rem;">Orders</a>
+            <a href="/" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary); margin-left: 1rem;">Logout</a>
+        </div>
+    </nav>
+
+    <main style="padding: 100px 2rem 2rem;">
+        <div class="animate-fade-in">
+            <h1 style="font-size: 2.5rem;">Explore <span style="color: var(--secondary)">Restaurants</span></h1>
+            <p>Discover the best food and drinks in your area.</p>
+
+            <div class="restaurant-grid">
+                {% for r in restaurantList %}
+                <div class="glass-container restaurant-card">
+                    <img src="{{ r.picture }}" alt="{{ r.name }}" class="restaurant-img">
+                    <div class="restaurant-info">
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">{{ r.name }}</h3>
+                        <p style="font-size: 0.875rem; margin-bottom: 1rem;">{{ r.cuisine }}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="badge">⭐ {{ r.rating }}</span>
+                            <a href="{% url 'view_menu' r.id username %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">View Menu</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="glass-container" style="grid-column: 1 / -1; padding: 4rem; text-align: center;">
+                    <h3>No restaurants found</h3>
+                    <p>Check back later or explore other areas!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

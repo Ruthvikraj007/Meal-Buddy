@@ -1,0 +1,64 @@
+{% for data in orders_data %}
+<div class="glass-container order-card" style="padding: 1.25rem; background: rgba(255, 255, 255, 0.95); margin-bottom: 1.25rem; border-radius: 1rem;">
+    <div class="order-header">
+        <div>
+            <span style="font-weight: 700; color: var(--text-main);">Order #{{ data.order.id }}</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">{{ data.order.created_at|date:"M d, Y h:i A" }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;">
+            <span class="badge-success">Paid</span>
+            <span id="status-badge-{{ data.order.id }}" class="status-badge 
+                {% if data.order.status == 'Pending' %}status-pending
+                {% elif data.order.status == 'Accepted' %}status-accepted
+                {% elif data.order.status == 'Declined' %}status-declined
+                {% elif data.order.status == 'Out for Delivery' %}status-out-for-delivery
+                {% elif data.order.status == 'Received' %}status-received
+                {% endif %}">{{ data.order.status }}</span>
+        </div>
+    </div>
+
+    <!-- Customer info -->
+    <div class="customer-details">
+        <div style="font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem;">Delivery Details:</div>
+        <div style="font-size: 0.75rem; margin-bottom: 0.15rem;">👤 {{ data.order.customer.username }} ({{ data.order.customer.email }})</div>
+        <div style="font-size: 0.75rem; margin-bottom: 0.15rem;">📞 {{ data.order.customer.mobile }}</div>
+        <div style="font-size: 0.75rem;">📍 {{ data.order.customer.address }}</div>
+    </div>
+
+    <!-- Items from this restaurant -->
+    <div style="font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">Items ordered:</div>
+    <ul class="order-items-list">
+        {% for item in data.items %}
+        <li>
+            <span style="color: var(--text-main); font-weight: 500;">{{ item.name }}</span>
+            <span style="color: var(--text-main); font-weight: 600;">₹{{ item.price }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 0.75rem; margin-top: 0.5rem;">
+        <span style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;">Your Share Total:</span>
+        <span style="font-weight: 800; font-size: 1.15rem; color: var(--primary);">₹{{ data.sub_total }}</span>
+    </div>
+
+    <div id="received-message-{{ data.order.id }}" style="{% if data.order.status != 'Received' %}display: none;{% endif %} margin-top: 1rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); color: #065f46; border-radius: 0.5rem; font-weight: 600; font-size: 0.875rem; text-align: center;">
+        💚 Order received on the customer end!
+    </div>
+
+    <div id="delivery-actions-{{ data.order.id }}" style="{% if data.order.status != 'Accepted' %}display: none;{% endif %} margin-top: 1rem; border-top: 1px dashed var(--glass-border); padding-top: 0.75rem;">
+        <button onclick="updateOrderStatus({{ data.order.id }}, 'out_for_delivery')" class="btn btn-primary" style="width: 100%; padding: 0.5rem; font-size: 0.875rem; background: #3b82f6; border-color: #3b82f6; color: white;">Out for Delivery</button>
+    </div>
+
+    {% if data.order.status == 'Pending' %}
+    <div id="actions-{{ data.order.id }}" style="display: flex; gap: 1rem; margin-top: 1rem; border-top: 1px dashed var(--glass-border); padding-top: 0.75rem;">
+        <button onclick="updateOrderStatus({{ data.order.id }}, 'accept')" class="btn btn-primary" style="flex: 1; padding: 0.5rem; font-size: 0.875rem; background: #10b981; border-color: #10b981;">Accept</button>
+        <button onclick="updateOrderStatus({{ data.order.id }}, 'decline')" class="btn btn-secondary" style="flex: 1; padding: 0.5rem; font-size: 0.875rem; background: #ef4444; border-color: #ef4444; color: white;">Decline</button>
+    </div>
+    {% endif %}
+</div>
+{% empty %}
+<div style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+    <div style="font-size: 2.5rem; margin-bottom: 1rem;">📦</div>
+    <p style="font-size: 0.95rem; margin-bottom: 0;">No active incoming orders yet.</p>
+</div>
+{% endfor %}

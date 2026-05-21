@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Orders | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 1rem;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .admin-table td {
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            vertical-align: top;
+        }
+        .admin-table td:first-child {
+            border-left: 1px solid var(--glass-border);
+            border-top-left-radius: 1rem;
+            border-bottom-left-radius: 1rem;
+        }
+        .admin-table td:last-child {
+            border-right: 1px solid var(--glass-border);
+            border-top-right-radius: 1rem;
+            border-bottom-right-radius: 1rem;
+        }
+        .order-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+        .item-list {
+            margin: 0;
+            padding-left: 1.25rem;
+            font-size: 0.875rem;
+            color: var(--text-main);
+        }
+        .customer-info {
+            font-size: 0.875rem;
+        }
+        .customer-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .customer-detail {
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy Admin</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'signin' %}" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary);">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <main style="padding: 100px 2rem 2rem; max-width: 1200px; margin: 0 auto;">
+        <div class="animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1>Customer <span style="color: var(--secondary)">Orders</span></h1>
+            </div>
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Order ID</th>
+                        <th style="width: 20%;">Date & Time</th>
+                        <th style="width: 30%;">Customer & Delivery Address</th>
+                        <th style="width: 25%;">Items Ordered</th>
+                        <th style="width: 15%;">Total Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orderList %}
+                    <tr class="animate-fade-in" style="animation-delay: {{ forloop.counter0 }}0ms;">
+                        <td>
+                            <span class="order-badge">#{{ order.id }}</span>
+                        </td>
+                        <td style="color: var(--text-main); font-weight: 500;">
+                            {{ order.created_at|date:"d M Y, H:i" }}
+                        </td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name">{{ order.customer.username }}</div>
+                                <div class="customer-detail">📞 {{ order.customer.mobile }}</div>
+                                <div class="customer-detail" style="margin-top: 0.5rem; line-height: 1.4;">
+                                    📍 <strong>Address:</strong> {{ order.customer.address }}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <ul class="item-list">
+                                {% for item in order.items.all %}
+                                <li>{{ item.name }} (₹{{ item.price }})</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        <td>
+                            <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">₹{{ order.total_price }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 5rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+                            <h3 style="color: var(--text-main); font-weight: 600; margin-bottom: 0.5rem;">No Orders Yet</h3>
+                            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0;">Incoming customer orders will appear here automatically.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

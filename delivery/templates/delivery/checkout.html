@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .checkout-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .order-summary {
+            padding: 2.5rem;
+            margin-top: 2rem;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .summary-item:last-of-type {
+            border-bottom: none;
+        }
+        .total-row {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay" style="background-image: url('{% static 'images/dashboard_bg.png' %}');"></div>
+
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <span style="color: var(--text-muted);">Hi, {{ username }}</span>
+            <a href="{% url 'show_cart' username %}" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary); margin-left: 1rem;">Back to Cart</a>
+        </div>
+    </nav>
+
+    <main style="padding: 120px 2rem 2rem;">
+        <div class="checkout-container animate-fade-in">
+            <h1 style="text-align: center; margin-bottom: 1rem;">Final <span style="color: var(--primary)">Checkout</span></h1>
+            <p style="text-align: center; margin-bottom: 3rem;">Complete your order securely via Razorpay.</p>
+
+            {% if error %}
+            <div class="glass-container" style="padding: 2rem; text-align: center; border-color: #ef4444;">
+                <p style="color: #ef4444; font-weight: 600;">{{ error }}</p>
+                <a href="{% url 'signin' %}" class="btn btn-primary" style="margin-top: 1rem;">Go Back</a>
+            </div>
+            {% else %}
+            <div class="glass-container order-summary">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Order Summary</h3>
+                
+                {% for item in cart_items %}
+                <div class="summary-item">
+                    <span>{{ item.name }}</span>
+                    <span style="font-weight: 600;">₹{{ item.price }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="total-row">
+                    <span style="font-size: 1.125rem; font-weight: 500;">Grand Total</span>
+                    <span style="font-size: 1.75rem; font-weight: 800; color: var(--primary);">₹{{ total_price }}</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 2rem; text-align: left;">
+                    <label style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">Payment Method</label>
+                    <select id="payment-test-method" style="width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #ffffff; border: 1px solid #e2e8f0; color: var(--text-main); outline: none; margin-top: 0.5rem; font-weight: 500; font-family: var(--font-sans);">
+                        <option value="upi" selected>⚡ Fast UPI Test (No scanning needed)</option>
+                        <option value="standard">🏛️ Standard Checkout Modal (Cards/Netbanking/QR)</option>
+                    </select>
+                </div>
+
+                <div id="upi-input-group" class="form-group" style="margin-top: 1.5rem; text-align: left;">
+                    <label style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">Test UPI ID / VPA</label>
+                    <input type="text" id="payment-test-upi" value="success@razorpay" placeholder="e.g., success@razorpay" style="width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #ffffff; border: 1px solid #e2e8f0; color: var(--text-main); outline: none; margin-top: 0.5rem; font-weight: 500; font-family: var(--font-sans);">
+                    <small style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+                        💡 Use <strong>success@razorpay</strong> for success, <strong>failure@razorpay</strong> for failure.
+                    </small>
+                </div>
+
+                <button id="rzp-button" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 1.25rem; font-size: 1.125rem; letter-spacing: 0.5px;">
+                    Pay Securely with Razorpay
+                </button>
+                
+                <p style="text-align: center; margin-top: 1.5rem; font-size: 0.75rem; color: var(--text-muted);">
+                    🔒 SSL Encrypted & Secure Payment Gateway
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        var options = {
+            "key": "{{ razorpay_key_id }}", 
+            "amount": "{{ amount|floatformat:2 }}00", 
+            "currency": "INR",
+            "name": "Meal Buddy",
+            "description": "Premium Food Order",
+            "order_id": "{{ order_id }}",
+            "callback_url": window.location.origin + "{% url 'razorpay_callback' username %}",
+            "handler": function (response) {
+                window.location.href = "{% url 'orders' username %}";
+            },
+            "prefill": {
+                "name": "{{ username }}",
+                "email": "demo@mealbuddy.com",
+                "contact": "9999999999"
+            },
+            "theme": {
+                "color": "#6366f1"
+            }
+        };
+
+        document.getElementById('payment-test-method').onchange = function() {
+            var method = this.value;
+            var group = document.getElementById('upi-input-group');
+            if (method === 'upi') {
+                group.style.display = 'block';
+            } else {
+                group.style.display = 'none';
+            }
+        };
+    
+        document.getElementById('rzp-button').onclick = function(e) {
+            var method = document.getElementById('payment-test-method').value;
+            
+            // Reset prefill options to default
+            options.prefill = {
+                "name": "{{ username }}",
+                "email": "demo@mealbuddy.com",
+                "contact": "9999999999"
+            };
+            delete options.prefill.method;
+            delete options.prefill.vpa;
+
+            if (method === 'upi') {
+                var selectedUPI = document.getElementById('payment-test-upi').value.trim();
+                options.prefill.email = selectedUPI;
+                options.prefill.method = 'upi';
+                options.prefill.vpa = selectedUPI;
+            }
+
+            var rzp = new Razorpay(options);
+            
+            rzp.on('payment.failed', function (response) {
+                var code = response.error.code || 'PAYMENT_FAILED';
+                var desc = response.error.description || 'Payment was failed or cancelled';
+                window.location.href = "{% url 'payment_failed' username %}?error_code=" + encodeURIComponent(code) + "&error_description=" + encodeURIComponent(desc);
+            });
+
+            rzp.open();
+            e.preventDefault();
+        }
+    </script>
+</body>
+</html>

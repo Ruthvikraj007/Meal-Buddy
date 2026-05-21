@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Buddy | Premium Food Delivery</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .hero { position: relative; overflow: hidden; background: transparent; }
+        .hero-content h1 { font-size: 5rem; }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay" style="background-image: url('{% static 'online-food-grocery-delivery-app-development-service.jpg' %}');"></div>
+
+    <div class="hero-visual">
+        <div class="blob" style="top: -100px; right: -100px; background: rgba(245, 158, 11, 0.2);"></div>
+        <div class="blob" style="bottom: -100px; left: -100px; background: rgba(99, 102, 241, 0.1);"></div>
+    </div>
+
+    <nav class="nav">
+        <a href="/" class="logo" style="font-size: 1.75rem;">Meal <span class="text-gradient">Buddy</span></a>
+        <div class="nav-links">
+            <a href="{% url 'open_signin' %}" style="font-weight: 600; color: var(--text-main);">Log In</a>
+            <a href="{% url 'open_signup' %}" class="btn btn-primary" style="margin-left: 2rem; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);">Sign Up Free</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content animate-fade-in" style="margin-top: 4rem;">
+            <div class="floating" style="display: inline-block; padding: 0.5rem 1.5rem; background: rgba(255, 255, 255, 0.8); color: var(--primary); border-radius: 2rem; font-weight: 700; font-size: 0.875rem; margin-bottom: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                ✨ Your Favorite Food Companion
+            </div>
+            <h1 style="margin-bottom: 1rem;">Welcome to <br><span class="text-gradient">Buddy</span></h1>
+            <p style="max-width: 650px; margin-left: auto; margin-right: auto; font-size: 1.5rem; color: #1e293b; font-weight: 500; text-shadow: 0 2px 4px rgba(255,255,255,0.5);">
+                Where every meal is a celebration, delivered straight to your heart.
+            </p>
+            <div class="cta-group" style="margin-top: 3rem;">
+                <a href="{% url 'open_signup' %}" class="btn btn-primary" style="padding: 1.25rem 4rem; font-size: 1.125rem; border-radius: 2rem; transform: scale(1.1);">Get Started Now</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section-padding" style="background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); margin-top: 5rem;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 5rem;">
+                <h2 style="font-size: 3rem;">Why Choose <span class="text-gradient">Meal Buddy?</span></h2>
+                <p>We redefine how you experience food delivery.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem;">
+                <div class="glass-container feature-card">
+                    <div style="font-size: 3rem; margin-bottom: 1.5rem;">⚡</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Lightning Fast</h3>
+                    <p>Delivered within 30 minutes. Hot, fresh, and ready to enjoy.</p>
+                </div>
+
+                <div class="glass-container feature-card" style="border-color: var(--primary); background: #fff;">
+                    <div style="font-size: 3rem; margin-bottom: 1.5rem;">💎</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Premium Selection</h3>
+                    <p>Only the top-rated restaurants and gourmet kitchens make our list.</p>
+                </div>
+
+                <div class="glass-container feature-card">
+                    <div style="font-size: 3rem; margin-bottom: 1.5rem;">🎁</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Exclusive Offers</h3>
+                    <p>Enjoy member-only discounts and rewards on every single order.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding: 4rem 2rem; background: #fff; border-top: 1px solid var(--glass-border); text-align: center; color: var(--text-muted);">
+        <p>&copy; 2026 Meal Buddy. Crafted for Food Lovers.</p>
+    </footer>
+</body>
+</html>

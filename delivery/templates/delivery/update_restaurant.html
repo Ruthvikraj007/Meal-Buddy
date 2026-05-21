@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Restaurant | {{ restaurant.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-overlay" style="background-image: url('{% static 'images/dashboard_bg.png' %}'); opacity: 0.3;"></div>
+
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy Admin</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="animate-fade-in" style="padding: 120px 0 4rem;">
+        <div class="glass-container form-container" style="max-width: 550px;">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Edit Restaurant Details</h2>
+            <form action="{% url 'update_restaurant' restaurant.id %}" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Restaurant Name</label>
+                    <input type="text" name="name" value="{{ restaurant.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Cuisine Type</label>
+                    <input type="text" name="cuisine" value="{{ restaurant.cuisine }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Picture URL</label>
+                    <input type="text" name="picture" value="{{ restaurant.picture }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Rating (0.0 - 5.0)</label>
+                    <input type="number" name="rating" min="0" max="5" step="0.1" value="{{ restaurant.rating }}" required>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                    <a href="{% url 'open_show_restaurant' %}" class="btn btn-secondary" style="flex: 1; text-align: center; background: transparent; border: 1px solid var(--secondary); color: var(--secondary);">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

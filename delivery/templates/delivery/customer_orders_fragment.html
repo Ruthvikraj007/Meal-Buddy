@@ -1,0 +1,134 @@
+<div id="active-orders-list">
+    {% for order in active_orders %}
+    <div class="glass-container order-card animate-fade-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+        
+        <!-- Alert Message Status Banners -->
+        {% if order.status == 'Accepted' %}
+        <div class="status-alert status-accepted">
+            <span class="status-icon">🛵</span>
+            <span>the restaurant has accepted your order , your order will be arriving soon.</span>
+        </div>
+        {% elif order.status == 'Out for Delivery' %}
+        <div class="status-alert status-accepted" style="background: rgba(59, 130, 246, 0.1); color: #1e3a8a; border: 1px solid rgba(59, 130, 246, 0.2);">
+            <span class="status-icon">🛵</span>
+            <span>your order is out for delivery! it will reach you shortly.</span>
+        </div>
+        {% elif order.status == 'Received' %}
+        <div class="status-alert status-accepted" style="background: rgba(16, 185, 129, 0.1); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.2);">
+            <span class="status-icon">✅</span>
+            <span>Order received successfully! Thank you for ordering from Meal Buddy.</span>
+        </div>
+        {% elif order.status == 'Declined' %}
+        <div class="status-alert status-declined">
+            <span class="status-icon">❌</span>
+            <span> your order has been declined by the restaurant, your amount will be refunded within 24 hours</span>
+        </div>
+        {% else %}
+        <div class="status-alert status-pending">
+            <span class="status-icon">⏳</span>
+            <span>Your order is pending acceptance by the restaurant.</span>
+        </div>
+        {% endif %}
+
+        <div class="order-meta">
+            <div>
+                <span class="order-id">Order #{{ order.id }}</span>
+                <span style="margin-left: 0.75rem; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; background: rgba(0,0,0,0.05); padding: 0.25rem 0.5rem; border-radius: 0.375rem; color: var(--text-muted);">{{ order.status }}</span>
+            </div>
+            <span class="order-date">{{ order.created_at|date:"M d, Y h:i A" }}</span>
+        </div>
+
+        <div style="font-weight: 700; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Items ordered</div>
+        <ul class="order-items">
+            {% for item in order.items.all %}
+            <li>
+                <span style="font-weight: 500;">{{ item.name }} <span style="color: var(--text-muted); font-size: 0.8rem;">({{ item.restaurant.name }})</span></span>
+                <span style="font-weight: 600;">₹{{ item.price }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="order-footer">
+            <span class="order-total-label">Total Amount Paid</span>
+            <span class="order-total-val">₹{{ order.total_price }}</span>
+        </div>
+
+        {% if order.status == 'Out for Delivery' %}
+        <div id="receive-action-{{ order.id }}" style="margin-top: 1.25rem; border-top: 1px dashed var(--glass-border); padding-top: 1rem; display: flex; justify-content: flex-end;">
+            <button onclick="markOrderReceived({{ order.id }})" class="btn btn-primary" style="background: #10b981; border-color: #10b981; color: white; padding: 0.6rem 1.25rem; font-size: 0.875rem; border-radius: 0.5rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Order Received</button>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="glass-container" style="padding: 5rem; text-align: center;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem;">🛒</div>
+        <h3 style="margin-bottom: 0.5rem;">No active orders</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">You don't have any active orders right now.</p>
+        <a href="{% url 'customer_home' username %}" class="btn btn-secondary">Explore Restaurants</a>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="history-orders-list" style="display: none;">
+    {% for order in history_orders %}
+    <div class="glass-container order-card animate-fade-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+        
+        <!-- Alert Message Status Banners -->
+        {% if order.status == 'Accepted' %}
+        <div class="status-alert status-accepted">
+            <span class="status-icon">🛵</span>
+            <span>the restaurant has accepted your order , your order will be arriving soon.</span>
+        </div>
+        {% elif order.status == 'Out for Delivery' %}
+        <div class="status-alert status-accepted" style="background: rgba(59, 130, 246, 0.1); color: #1e3a8a; border: 1px solid rgba(59, 130, 246, 0.2);">
+            <span class="status-icon">🛵</span>
+            <span>your order is out for delivery! it will reach you shortly.</span>
+        </div>
+        {% elif order.status == 'Received' %}
+        <div class="status-alert status-accepted" style="background: rgba(16, 185, 129, 0.1); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.2);">
+            <span class="status-icon">✅</span>
+            <span>Order received successfully! Thank you for ordering from Meal Buddy.</span>
+        </div>
+        {% elif order.status == 'Declined' %}
+        <div class="status-alert status-declined">
+            <span class="status-icon">❌</span>
+            <span> your order has been declined by the restaurant, your amount will be refunded within 24 hours</span>
+        </div>
+        {% else %}
+        <div class="status-alert status-pending">
+            <span class="status-icon">⏳</span>
+            <span>Your order is pending acceptance by the restaurant.</span>
+        </div>
+        {% endif %}
+
+        <div class="order-meta">
+            <div>
+                <span class="order-id">Order #{{ order.id }}</span>
+                <span style="margin-left: 0.75rem; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; background: rgba(0,0,0,0.05); padding: 0.25rem 0.5rem; border-radius: 0.375rem; color: var(--text-muted);">{{ order.status }}</span>
+            </div>
+            <span class="order-date">{{ order.created_at|date:"M d, Y h:i A" }}</span>
+        </div>
+
+        <div style="font-weight: 700; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Items ordered</div>
+        <ul class="order-items">
+            {% for item in order.items.all %}
+            <li>
+                <span style="font-weight: 500;">{{ item.name }} <span style="color: var(--text-muted); font-size: 0.8rem;">({{ item.restaurant.name }})</span></span>
+                <span style="font-weight: 600;">₹{{ item.price }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="order-footer">
+            <span class="order-total-label">Total Amount Paid</span>
+            <span class="order-total-val">₹{{ order.total_price }}</span>
+        </div>
+    </div>
+    {% empty %}
+    <div class="glass-container" style="padding: 5rem; text-align: center;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem;">📜</div>
+        <h3 style="margin-bottom: 0.5rem;">No order history</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Your order history is empty.</p>
+    </div>
+    {% endfor %}
+</div>

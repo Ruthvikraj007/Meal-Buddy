@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Restaurants | Meal Buddy</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 1rem;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .admin-table td {
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .admin-table td:first-child {
+            border-left: 1px solid var(--glass-border);
+            border-top-left-radius: 1rem;
+            border-bottom-left-radius: 1rem;
+        }
+        .admin-table td:last-child {
+            border-right: 1px solid var(--glass-border);
+            border-top-right-radius: 1rem;
+            border-bottom-right-radius: 1rem;
+        }
+        .res-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 0.5rem;
+            object-fit: cover;
+        }
+        .action-link {
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 1rem;
+            transition: color 0.3s;
+        }
+        .action-link:hover {
+            color: var(--secondary);
+        }
+        .delete-link {
+            color: #ef4444;
+        }
+        .delete-link:hover {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div style="display: flex; align-items: center;">
+            <a href="/" class="logo">Meal Buddy Admin</a>
+            <div class="nav-arrows">
+                <button onclick="window.history.back()" class="btn-nav" title="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+                <button onclick="window.history.forward()" class="btn-nav" title="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'signin' %}" class="btn btn-primary" style="background: transparent; border: 1px solid var(--primary);">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <main style="padding: 100px 2rem 2rem; max-width: 1200px; margin: 0 auto;">
+        <div class="animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1>Restaurant <span style="color: var(--secondary)">List</span></h1>
+                <a href="{% url 'open_add_restaurant' %}" class="btn btn-primary">+ Add New</a>
+            </div>
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Cuisine</th>
+                        <th>Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in restaurantList %}
+                    <tr class="animate-fade-in" style="animation-delay: {{ forloop.counter0 }}0ms;">
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <img src="{{ r.picture }}" alt="{{ r.name }}" class="res-img">
+                                <span style="font-weight: 600;">{{ r.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ r.cuisine }}</td>
+                        <td><span class="badge">⭐ {{ r.rating }}</span></td>
+                        <td>
+                            <a href="{% url 'open_update_restaurant' r.id %}" class="action-link">Edit</a>
+                            <a href="{% url 'open_update_menu' r.id %}" class="action-link">Menu</a>
+                            <a href="{% url 'delete_restaurant' r.id %}" class="action-link delete-link" onclick="return confirm('Are you sure you want to delete this restaurant?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 4rem;">
+                            <p>No restaurants found. Start by adding one!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
